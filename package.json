@@ -1,0 +1,45 @@
+{
+  "name": "isncsci-mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.williamblakedev/isncsci-mcp",
+  "description": "MCP server that classifies ISNCSCI spinal cord injury exams with the Praxis algorithm. For education and software testing, not clinical use.",
+  "type": "module",
+  "bin": {
+    "isncsci-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "isncsci",
+    "spinal-cord-injury",
+    "asia-impairment-scale"
+  ],
+  "author": "William Blake (https://williamblake.dev)",
+  "homepage": "https://github.com/williamblakedev/isncsci-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/williamblakedev/isncsci-mcp.git"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "isncsci": "^2.0.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.williamblakedev/isncsci-mcp",
+  "title": "ISNCSCI Classifier",
+  "description": "Classify ISNCSCI spinal cord injury exams. For education and testing, not clinical use.",
+  "repository": { "url": "https://github.com/williamblakedev/isncsci-mcp", "source": "github" },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "isncsci-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
