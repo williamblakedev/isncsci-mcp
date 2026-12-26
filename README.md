@@ -2,6 +2,8 @@
 
 An MCP server that classifies [ISNCSCI](https://www.isncscialgorithm.com/) spinal cord injury exams. Give an AI assistant the scores and it gets back the neurological levels, ASIA Impairment Scale grade, zones of partial preservation and totals, calculated by a tested algorithm instead of the model.
 
+**[Try it in your browser](https://williamblake.dev/isncsci)**, with nothing to install.
+
 > **For education and software testing only.** This is not a medical device. Don't use it for clinical decisions, and don't send it identifiable patient information.
 
 The classification comes from the [Praxis Spinal Cord Institute's `isncsci` package](https://github.com/praxis-isncsci/algorithm). This project adds the MCP interface and input checks. It isn't affiliated with or endorsed by Praxis or ASIA.
@@ -47,7 +49,7 @@ The server runs locally over stdio and makes no network requests. Your AI client
 }
 ```
 
-That exam is level T4, grade A.
+That exam is level T4, grade A. Each result also names the algorithm version that produced it.
 
 - **Motor scores:** `0` to `5`. **Sensory scores:** `0` to `2`. Use `NT` for not tested.
 - **`*` and `**`:** impairment not caused by the spinal cord injury. `*` is treated as not normal, `**` as normal.
@@ -55,12 +57,21 @@ That exam is level T4, grade A.
 - **Nothing is filled in for you.** Missing levels, overlapping ranges, invalid scores and unknown fields return an error.
 - **One limit:** if the same key appears twice in the JSON, such as two `"L2-S1"` entries, JSON parsing keeps the last one and the server can't tell.
 
+## Algorithm version
+
+This server uses exactly `isncsci` 2.0.6, the latest release. It's pinned so a new release can't change results unnoticed.
+
+Praxis's unreleased code gives a different motor zone of partial preservation for some exams. In a comparison of 366,877 generated exams, 206 differed, and only in that field. Whether the change is intended is an open question in [praxis-isncsci/algorithm#54](https://github.com/praxis-isncsci/algorithm/issues/54).
+
 ## Develop
 
 ```sh
 npm install
 npm test
+npm run build:demo
 ```
+
+The last command writes the browser demo to `demo/dist/index.html`, a single file that makes no network requests.
 
 ## Licence
 

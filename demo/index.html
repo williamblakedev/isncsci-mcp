@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISNCSCI classifier demo | William Blake</title>
+<meta name="description" content="Enter ISNCSCI spinal cord injury exam scores and see the neurological level and ASIA Impairment Scale grade. Runs in your browser. For education and software testing.">
+<link rel="canonical" href="https://williamblake.dev/isncsci">
+<meta property="og:title" content="ISNCSCI spinal cord injury classifier">
+<meta property="og:description" content="Enter exam scores and see the injury level and ASIA grade. For education and software testing.">
+<meta property="og:url" content="https://williamblake.dev/isncsci">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0a08; --raise: #13110e; --ink: #ece6da; --ink-2: #a8a195; --signal: #ff7a2e;
+  --rule: rgba(236, 230, 218, .14); --rule-strong: rgba(236, 230, 218, .3);
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Archivo, system-ui, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 40px 20px 72px; }
+h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 1.125rem; margin: 0 0 8px; }
+p { margin: 0 0 12px; max-width: 65ch; color: var(--ink-2); }
+a { color: var(--ink); text-decoration-color: var(--signal); text-underline-offset: 3px; }
+.warning { color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 10px 14px; max-width: none; margin: 20px 0 32px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin-bottom: 16px; }
+label { font-size: .875rem; color: var(--ink-2); }
+label select { display: block; margin-top: 4px; }
+.check { display: flex; gap: 8px; align-items: center; min-height: 40px; color: var(--ink); }
+.check input { width: 18px; height: 18px; accent-color: var(--signal); }
+select, button { font: inherit; color: var(--ink); background: var(--raise); border: 1px solid var(--rule-strong); border-radius: 6px; min-height: 40px; padding: 0 10px; }
+button { cursor: pointer; font-size: .875rem; min-height: 36px; }
+button:hover, select:hover { border-color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { font-weight: 500; color: var(--ink-2); font-size: .8125rem; }
+#sheet { table-layout: fixed; }
+#sheet td, #sheet tbody th { padding: 1px; height: 30px; text-align: center; }
+#sheet tbody th { font-family: var(--mono); }
+#sheet thead th { padding: 4px 1px; }
+#sheet thead tr:first-child th { color: var(--ink); font-size: .9375rem; }
+#sheet select { appearance: none; width: 100%; height: 28px; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 3px; text-align: center; text-align-last: center; font: .8125rem var(--mono); cursor: pointer; }
+#sheet select:hover { border-color: var(--ink); }
+/* Filled = function present. The number is always shown, so colour isn't the only cue. */
+#sheet [data-fill="4"] { background: #b85112; color: #fff; }
+#sheet [data-fill="3"] { background: #8f4316; color: #fff; }
+#sheet [data-fill="2"] { background: #673418; }
+#sheet [data-fill="1"] { background: #422617; }
+#sheet [data-fill="0"] { background: #1d1a16; }
+#sheet [data-fill="nt"] { background: transparent; border-style: dashed; border-color: var(--rule-strong); }
+#sheet option { background: var(--raise); color: var(--ink); }
+.other { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.other select { width: 100%; }
+.result { position: sticky; top: 24px; }
+.headline { display: flex; gap: 40px; margin-bottom: 4px; }
+.headline span { display: block; font-size: .875rem; color: var(--ink-2); }
+.headline strong { display: flex; align-items: center; min-height: 84px; font-size: 4.5rem; line-height: 1; letter-spacing: -.03em; }
+.headline strong.long, #nli { font-size: 2.5rem; overflow-wrap: anywhere; }
+#grade { color: var(--signal); }
+#meaning { color: var(--ink); }
+#details-table { margin: 16px 0 32px; }
+#details-table th, #details-table td { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+#details-table td { font: .875rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.code-head h2 { margin: 0; }
+pre { margin: 0 0 24px; background: var(--raise); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; font: .8125rem/1.55 var(--mono); overflow: auto; max-height: 260px; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule); }
+footer p { font-size: .875rem; }
+.code { margin-top: 40px; }
+/* Hidden on wide screens, but still announced by screen readers. */
+#bar { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .result { position: static; }
+  #sheet td, #sheet tbody th { height: 38px; }
+  #sheet select { height: 36px; font-size: 1rem; }
+  .wrap { padding-bottom: 96px; }
+  #bar { width: auto; height: auto; clip-path: none; inset: auto 0 0; padding: 12px 20px; background: var(--raise); border-top: 1px solid var(--rule-strong); color: var(--ink); text-align: center; font-weight: 600; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ISNCSCI spinal cord injury classifier</h1>
+    <p>Change any exam score to see the injury level and ASIA Impairment Scale grade update. This is a browser demo of <a href="https://github.com/williamblakedev/isncsci-mcp">isncsci-mcp</a>, which gives AI assistants the same calculation.</p>
+    <p class="warning"><strong>For education and software testing only.</strong> This is not a medical device. Don't use it for clinical decisions. Scores stay in your browser.</p>
+  </header>
+  <main class="grid">
+    <section aria-labelledby="exam-title">
+      <h2 id="exam-title">Exam scores</h2>
+      <div class="controls">
+        <label>Example <select id="example"><option value="" disabled>Your own scores</option></select></label>
+        <label class="check"><input type="checkbox" id="fill"> Also change every level below</label>
+      </div>
+      <table id="sheet">
+        <thead>
+          <tr><th colspan="3" scope="colgroup">Right</th><td></td><th colspan="3" scope="colgroup">Left</th></tr>
+          <tr><th scope="col">Motor</th><th scope="col">Touch</th><th scope="col">Pin</th><th scope="col">Level</th><th scope="col">Touch</th><th scope="col">Pin</th><th scope="col">Motor</th></tr>
+        </thead>
+        <tbody id="scores"></tbody>
+      </table>
+      <div class="other">
+        <label>Voluntary anal contraction <select id="vac"></select></label>
+        <label>Deep anal pressure <select id="dap"></select></label>
+        <label>Lowest non-key muscle, right <select id="nonkey-right"></select></label>
+        <label>Lowest non-key muscle, left <select id="nonkey-left"></select></label>
+      </div>
+      <p style="margin-top:20px;font-size:.875rem">Motor runs from 0 to 5, touch and pin prick from 0 to 2. NT means not tested. A star marks impairment not caused by the spinal cord injury: <code>*</code> is treated as not normal, <code>**</code> as normal.</p>
+    </section>
+    <section class="result" aria-labelledby="result-title">
+      <h2 id="result-title">Classification</h2>
+      <div class="headline">
+        <div><span>ASIA grade</span><strong id="grade"></strong></div>
+        <div><span>Level of injury</span><strong id="nli"></strong></div>
+      </div>
+      <p id="meaning"></p>
+      <table id="details-table">
+        <thead><tr><td></td><th scope="col">Right</th><th scope="col">Left</th></tr></thead>
+        <tbody id="details"></tbody>
+      </table>
+    </section>
+  </main>
+  <div class="grid code">
+    <section>
+      <div class="code-head"><h2>What an AI assistant sends</h2><button id="copy-request" type="button">Copy</button></div>
+      <pre id="request" tabindex="0" aria-label="Tool input as JSON"></pre>
+    </section>
+    <section>
+      <div class="code-head"><h2>Add it to Claude Code</h2><button id="copy-install" type="button">Copy</button></div>
+      <pre id="install" tabindex="0" aria-label="Install command">claude mcp add isncsci -- npx -y isncsci-mcp</pre>
+      <p>Then give it a set of exam scores and ask for the classification. It needs Node 20 or later, and works with other MCP clients too.</p>
+    </section>
+  </div>
+  <footer>
+    <p>ZPP is the zone of partial preservation. INT means intact, NA not applicable and ND not determinable.</p>
+    <p>Classified by <a href="https://github.com/praxis-isncsci/algorithm">Praxis Spinal Cord Institute's algorithm</a> (<span id="version"></span>). This demo isn't affiliated with or endorsed by Praxis or ASIA.</p>
+    <p>Made by <a href="https://williamblake.dev">William Blake</a>, software engineer in Auckland, New Zealand.</p>
+  </footer>
+</div>
+<div id="bar" role="status"></div>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>

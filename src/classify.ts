@@ -48,7 +48,13 @@ const sideTotals = z.object({
   motor: z.string(),
 });
 
+// Must match the exact version pinned in package.json (tested). A constant, so the browser demo can use this file too.
+export const ALGORITHM = { name: "isncsci", version: "2.0.6" };
+
 export const resultOutput = {
+  algorithm: z
+    .object({ name: z.string(), version: z.string() })
+    .describe("The npm package and version that produced this result"),
   classification: z.object({
     neurologicalLevels: perSide,
     neurologicalLevelOfInjury: z.string(),
@@ -97,5 +103,5 @@ export function classify(input: ExamInput): ExamResult {
 
   // Every level is present and every score was checked against the same value lists.
   const { classification, totals } = new ISNCSCI(exam as unknown as Exam);
-  return { classification, totals, notice: NOTICE };
+  return { algorithm: ALGORITHM, classification, totals, notice: NOTICE };
 }
