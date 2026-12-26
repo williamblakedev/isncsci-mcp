@@ -28,6 +28,8 @@ For clients that use a JSON config:
 
 The server runs locally over stdio and makes no network requests. Your AI client still sends the conversation to its model provider.
 
+It's also [listed on Glama](https://glama.ai/mcp/servers/williamblakedev/isncsci-mcp), where you can browse the tool and its quality score, or test it with [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
+
 ## The tool
 
 `classify_exam` takes a whole exam. Scores can be given per level or as ranges:
