@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -39,6 +40,14 @@ test("normal exam is grade E with full totals", async () => {
   assert.equal(r.totals.upperExtremity, "50");
   assert.equal(r.totals.lowerExtremity, "50");
   assert.equal(r.totals.lightTouch, "112");
+});
+
+test("the result names the algorithm version that is pinned and installed", async () => {
+  const require = createRequire(import.meta.url);
+  const installed = require("isncsci/package.json").version;
+  const { structuredContent: r } = await call(exam(normal, "Yes"));
+  assert.deepEqual(r.algorithm, { name: "isncsci", version: installed });
+  assert.equal(require("../package.json").dependencies.isncsci, installed);
 });
 
 test("no function below T4 is T4, grade A", async () => {
