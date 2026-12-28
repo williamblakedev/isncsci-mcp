@@ -78,3 +78,7 @@ The last command writes the browser demo to `demo/dist/index.html`, a single fil
 ## Licence
 
 Apache-2.0, the same as the `isncsci` package it depends on.
+
+## Author
+
+Made by [William Blake](https://williamblake.dev) ([@williamblakedev](https://github.com/williamblakedev)), a software engineer in Auckland, New Zealand. How I built it: [Building an MCP server for spinal cord injury exams](https://williamblake.dev/writing/isncsci-mcp-server).
