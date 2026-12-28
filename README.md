@@ -65,6 +65,8 @@ This server uses exactly `isncsci` 2.0.6, the latest release. It's pinned so a n
 
 Praxis's unreleased code gives a different motor zone of partial preservation for some exams. In a comparison of 366,877 generated exams, 206 differed, and only in that field. Whether the change is intended is an open question in [praxis-isncsci/algorithm#54](https://github.com/praxis-isncsci/algorithm/issues/54).
 
+To compare two builds yourself, use `scripts/compare-versions.mjs`. Its exams are seeded, so a run can be repeated.
+
 ## Develop
 
 ```sh
