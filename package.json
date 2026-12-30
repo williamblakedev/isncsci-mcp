@@ -1,6 +1,6 @@
 {
   "name": "isncsci-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "io.github.williamblakedev/isncsci-mcp",
   "description": "MCP server that classifies ISNCSCI spinal cord injury exams with the Praxis algorithm. For education and software testing, not clinical use.",
   "type": "module",
