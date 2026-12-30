@@ -2,13 +2,23 @@ import { ISNCSCI, type Exam } from "isncsci";
 import { z } from "zod";
 import { MOTOR_LEVELS, SENSORY_LEVELS, expandLevels } from "./levels.js";
 
-const motorScore = z.enum([
-  "0", "1", "2", "3", "4", "5",
-  "0*", "1*", "2*", "3*", "4*",
-  "0**", "1**", "2**", "3**", "4**",
-  "NT", "NT*", "NT**",
-]);
-const sensoryScore = z.enum(["0", "1", "2", "0*", "1*", "0**", "1**", "NT", "NT*", "NT**"]);
+// Clients often send 5 instead of "5", so whole numbers are read as their text. Nothing else is converted.
+const score = <const T extends readonly [string, ...string[]]>(values: T, error: string) =>
+  z.preprocess((value) => (typeof value === "number" ? String(value) : value), z.enum(values, { error }));
+
+const motorScore = score(
+  [
+    "0", "1", "2", "3", "4", "5",
+    "0*", "1*", "2*", "3*", "4*",
+    "0**", "1**", "2**", "3**", "4**",
+    "NT", "NT*", "NT**",
+  ],
+  "Not a motor score. Use 0-5 or NT; * or ** may follow 0-4 or NT.",
+);
+const sensoryScore = score(
+  ["0", "1", "2", "0*", "1*", "0**", "1**", "NT", "NT*", "NT**"],
+  "Not a sensory score. Use 0-2 or NT; * or ** may follow 0, 1 or NT.",
+);
 const observation = z.enum(["Yes", "No", "NT"]);
 
 const side = z.strictObject({

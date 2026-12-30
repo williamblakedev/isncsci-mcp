@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Scores sent as whole numbers (`5`) are now read like their text (`"5"`). Other values are still refused.
+- A bad score now gives a one-line message instead of listing every allowed value.
+
 ## 0.1.1
 
 - Pinned `isncsci` to exactly 2.0.6, so a new algorithm release can't change results without a new version of this server.

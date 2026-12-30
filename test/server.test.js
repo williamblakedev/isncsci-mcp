@@ -118,3 +118,25 @@ test('"S4-5" is read as the last segment, alone or ending a range', () => {
   assert.equal(expandLevels({ "C2-S3": "2", "S4-5": "0" }, SENSORY_LEVELS, "x").values.S4_5, "0");
   assert.deepEqual(expandLevels({ "C2-S4-5": "2" }, SENSORY_LEVELS, "x").errors, []);
 });
+
+test("whole numbers are read like their text, and other values are refused", async () => {
+  const asNumbers = { motor: { "C5-S1": 5 }, lightTouch: { "C2-S4_5": 2 }, pinPrick: { "C2-S4_5": 2 } };
+  const [a, b] = await Promise.all([call(exam(asNumbers, "Yes")), call(exam(normal, "Yes"))]);
+  assert.deepEqual(a.structuredContent, b.structuredContent);
+
+  for (const score of [2.5, -1, 6, null, true]) {
+    const input = exam(normal, "Yes");
+    input.right.motor = { "C5-S1": score };
+    const r = await call(input);
+    assert.equal(r.isError, true, `motor score ${score}`);
+    assert.match(r.content[0].text, /Not a motor score/);
+  }
+
+  for (const score of [3, 1.5, null, "nt"]) {
+    const input = exam(normal, "Yes");
+    input.right.pinPrick = { "C2-S4_5": score };
+    const r = await call(input);
+    assert.equal(r.isError, true, `sensory score ${score}`);
+    assert.match(r.content[0].text, /Not a sensory score/);
+  }
+});
