@@ -10,7 +10,7 @@ The classification comes from the [Praxis Spinal Cord Institute's `isncsci` pack
 
 ## Install
 
-Needs Node 20 or later. For Claude Code:
+Published on npm as [`isncsci-mcp`](https://www.npmjs.com/package/isncsci-mcp). Needs Node 20 or later. For Claude Code:
 
 ```sh
 claude mcp add isncsci -- npx -y isncsci-mcp
