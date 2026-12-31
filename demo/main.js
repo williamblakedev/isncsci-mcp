@@ -1,5 +1,6 @@
 import { ALGORITHM, classify } from "../dist/classify.js";
 import { MOTOR_LEVELS, SENSORY_LEVELS } from "../dist/levels.js";
+import { NERVES, SKIN } from "./body.js";
 import { EXAMPLES, compactExam, expandExam } from "./exam.js";
 
 const MOTOR = ["5", "4", "3", "2", "1", "0", "NT", "4*", "3*", "2*", "1*", "0*", "NT*", "4**", "3**", "2**", "1**", "0**", "NT**"];
@@ -9,6 +10,18 @@ const COLUMNS = [
   ["right", "motor"], ["right", "lightTouch"], ["right", "pinPrick"], null,
   ["left", "lightTouch"], ["left", "pinPrick"], ["left", "motor"],
 ];
+const MUSCLES = {
+  C5: "elbow flexors", C6: "wrist extensors", C7: "elbow extensors", C8: "finger flexors", T1: "little finger abductors",
+  L2: "hip flexors", L3: "knee extensors", L4: "ankle dorsiflexors", L5: "long toe extensors", S1: "ankle plantar flexors",
+};
+// Where the exam tests touch and pin prick for each level.
+const PLACES = {
+  C2: "behind the ear", C3: "above the collarbone", C4: "top of the shoulder", C5: "outer elbow", C6: "thumb", C7: "middle finger", C8: "little finger",
+  T1: "inner elbow", T2: "armpit", T3: "third rib space", T4: "nipple line", T5: "fifth rib space", T6: "foot of the breastbone", T7: "seventh rib space",
+  T8: "eighth rib space", T9: "ninth rib space", T10: "navel", T11: "below the navel", T12: "groin crease", L1: "upper thigh", L2: "mid thigh",
+  L3: "inner knee", L4: "inner ankle", L5: "top of the foot", S1: "outer heel", S2: "back of the knee", S3: "sitting bone", S4_5: "beside the anus",
+};
+const COMPLETE = { C: "Complete", I: "Incomplete" };
 const GRADES = {
   A: "Complete injury",
   B: "Sensory incomplete",
@@ -29,7 +42,17 @@ const option = (value, label = value) => el("option", { value, textContent: labe
 let exam;
 const selects = [];
 const cord = [];
-const cut = el("div", { id: "cut", ariaHidden: "true" });
+const nerves = [];
+const svg = (tag, attributes) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+};
+const CORD_TOP = -3;
+const lit = svg("line", { class: "lit", x1: 0, x2: 0, y1: CORD_TOP, y2: CORD_TOP });
+const maybe = svg("line", { class: "maybe", x1: 0, x2: 0, y1: CORD_TOP, y2: CORD_TOP });
+// Short, so it can't seem to point at a row of the sheet, where the levels are spaced differently.
+const cut = svg("line", { id: "cut", x1: -3, x2: 3 });
 
 function paint(select, value) {
   select.value = value;
@@ -37,13 +60,41 @@ function paint(select, value) {
   select.dataset.fill = Number.isNaN(number) ? "nt" : Math.round((number / (select.dataset.type === "motor" ? 5 : 2)) * 4);
 }
 
+/** The body, facing you, so its right side is on the left like the sheet's. */
+function buildBody() {
+  const body = $("body");
+  body.append(svg("path", { class: "skin", d: SKIN }), svg("line", { class: "cord-line", x1: 0, x2: 0, y1: CORD_TOP, y2: 103 }), maybe, lit);
+  for (const level of SENSORY_LEVELS) {
+    const { y, point } = NERVES[level];
+    body.append(svg("line", { class: "bone", x1: -0.9, x2: 0.9, y1: y, y2: y }));
+    for (const side of ["right", "left"]) {
+      const group = svg("g", { class: "nerve", "data-level": level });
+      group.append(svg("path", { d: NERVES[level][side] }), svg("circle", { cx: side === "right" ? -point[0] : point[0], cy: point[1], r: 0.55 }));
+      nerves.push({ group, side, level });
+      body.append(group);
+    }
+  }
+  body.append(cut);
+}
+
+/** Say what a level is, and pick it out on the body. */
+function point(level) {
+  for (const n of nerves) n.group.toggleAttribute("data-at", n.level === level);
+  $("where").textContent = level
+    ? `${shown(level)}: ${PLACES[level]}${MUSCLES[level] ? `, ${MUSCLES[level]}` : ""}`
+    : "Brighter means more feeling";
+}
+
 function buildTable() {
   for (const level of SENSORY_LEVELS) {
     const row = el("tr");
+    row.addEventListener("focusin", () => point(level));
+    row.addEventListener("focusout", () => point());
+    row.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && point(level));
+    row.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && point());
     for (const column of COLUMNS) {
       if (!column) {
-        const cell = el("th", { scope: "row", className: "cord" }, el("span", { textContent: shown(level) }));
-        cell.style.setProperty("--i", cord.length);
+        const cell = el("th", { scope: "row", className: "level" }, el("span", { textContent: shown(level) }), el("span", { textContent: shown(level), ariaHidden: "true" }));
         cord.push(cell);
         row.append(cell);
         continue;
@@ -53,7 +104,7 @@ function buildTable() {
       const cell = el("td");
       if (levels.includes(level)) {
         const select = el("select", {}, ...(type === "motor" ? MOTOR : SENSORY).map((v) => option(v)));
-        select.setAttribute("aria-label", `${side === "right" ? "Right" : "Left"} ${NAMES[type]} ${shown(level)}`);
+        select.setAttribute("aria-label", `${side === "right" ? "Right" : "Left"} ${NAMES[type]} ${shown(level)}${type === "motor" ? `, ${MUSCLES[level]}` : ""}`);
         select.dataset.type = type;
         select.addEventListener("change", () => {
           const from = levels.indexOf(level);
@@ -86,12 +137,22 @@ function drawCord(levels) {
     cell.toggleAttribute("data-end", i === first - 1 && first < cord.length);
   });
   $("page").toggleAttribute("data-whole", first === cord.length);
-  if (first === cord.length) return cut.remove();
-  const cell = cord[Math.max(0, first - 1)];
-  cut.toggleAttribute("data-above", first === 0);
-  if (cut.parentElement === cell) return;
-  cut.style.animationDelay = `${first * 22}ms`;
-  cell.append(cut);
+  // Halfway to the next level, where the cord on the body stops too.
+  const y = SENSORY_LEVELS.map((level) => NERVES[level].y);
+  const after = (n) => (n === 0 ? y[0] - 0.5 : n === y.length ? 103 : (y[n - 1] + y[n]) / 2);
+  lit.setAttribute("y2", after(first));
+  maybe.setAttribute("y2", after(last));
+  cut.setAttribute("y1", after(first));
+  cut.setAttribute("y2", after(first));
+  cut.toggleAttribute("hidden", first === cord.length);
+}
+
+/** Colour each nerve by what's felt there, touch and pin prick together. */
+function drawFeeling() {
+  for (const { group, side, level } of nerves) {
+    const scores = [exam[side].lightTouch[level], exam[side].pinPrick[level]].map((score) => Number.parseInt(score, 10));
+    group.dataset.feel = scores.some(Number.isNaN) ? "nt" : scores[0] + scores[1];
+  }
 }
 
 function render() {
@@ -101,6 +162,8 @@ function render() {
   for (const side of ["right", "left"]) {
     $(`nonkey-${side}`).value = exam[side].lowestNonKeyMuscleWithMotorFunction ?? "";
   }
+
+  drawFeeling();
 
   const input = compactExam(exam);
   $("request").textContent = JSON.stringify(input, null, 2);
@@ -129,20 +192,22 @@ function render() {
   const list = (value) => (value || "None").replace(/,/g, ", ");
   const rows = [
     ...(levels.length > 3 ? [["Possible levels of injury", c.neurologicalLevelOfInjury]] : []),
+    // In the order the exam works them out.
     ["Sensory level", c.neurologicalLevels.sensoryRight, c.neurologicalLevels.sensoryLeft],
     ["Motor level", c.neurologicalLevels.motorRight, c.neurologicalLevels.motorLeft],
+    ["Complete or incomplete", list(c.injuryComplete.replace(/[CI](?![A-Z])/g, (letter) => COMPLETE[letter]))],
     ["Sensory ZPP", c.zoneOfPartialPreservations.sensoryRight, c.zoneOfPartialPreservations.sensoryLeft],
     ["Motor ZPP", c.zoneOfPartialPreservations.motorRight, c.zoneOfPartialPreservations.motorLeft],
-    ["Arm motor score", t.right.upperExtremity, t.left.upperExtremity],
-    ["Leg motor score", t.right.lowerExtremity, t.left.lowerExtremity],
-    ["Light touch score", t.right.lightTouch, t.left.lightTouch],
-    ["Pin prick score", t.right.pinPrick, t.left.pinPrick],
+    ["Arm motor score", t.right.upperExtremity, t.left.upperExtremity, t.upperExtremity],
+    ["Leg motor score", t.right.lowerExtremity, t.left.lowerExtremity, t.lowerExtremity],
+    ["Light touch score", t.right.lightTouch, t.left.lightTouch, t.lightTouch],
+    ["Pin prick score", t.right.pinPrick, t.left.pinPrick, t.pinPrick],
   ];
   $("details").replaceChildren(
-    ...rows.map(([name, right, left]) =>
+    ...rows.map(([name, right, left, total]) =>
       el("tr", {}, el("th", { scope: "row", textContent: name }), ...(left === undefined
-        ? [el("td", { colSpan: 2, textContent: list(right) })]
-        : [el("td", { textContent: list(right) }), el("td", { textContent: list(left) })])),
+        ? [el("td", { colSpan: 3, textContent: list(right) })]
+        : [el("td", { textContent: list(right) }), el("td", { textContent: list(left) }), el("td", { textContent: total === undefined ? "" : list(total) })])),
     ),
   );
 }
@@ -171,7 +236,9 @@ function copyButton(id, source) {
   });
 }
 
+buildBody();
 buildTable();
+point();
 $("example").append(...Object.keys(EXAMPLES).map((name) => option(name)));
 $("example").addEventListener("change", () => load($("example").value));
 for (const [id, field] of [["vac", "voluntaryAnalContraction"], ["dap", "deepAnalPressure"]]) {
