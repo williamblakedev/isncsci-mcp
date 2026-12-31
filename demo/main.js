@@ -28,6 +28,7 @@ const option = (value, label = value) => el("option", { value, textContent: labe
 
 let exam;
 const selects = [];
+const cord = [];
 
 function paint(select, value) {
   select.value = value;
@@ -40,7 +41,10 @@ function buildTable() {
     const row = el("tr");
     for (const column of COLUMNS) {
       if (!column) {
-        row.append(el("th", { scope: "row", textContent: shown(level) }));
+        const cell = el("th", { scope: "row", className: "cord" }, el("span", { textContent: shown(level) }));
+        cell.style.setProperty("--i", cord.length);
+        cord.push(cell);
+        row.append(cell);
         continue;
       }
       const [side, type] = column;
@@ -63,6 +67,40 @@ function buildTable() {
     }
     $("scores").append(row);
   }
+}
+
+/** How many levels of the cord are lit for one level of injury. Above C2 none are. */
+function litTo(level) {
+  const name = level.replace(/\*/g, "");
+  return name === "INT" ? cord.length : name === "C1" ? 0 : SENSORY_LEVELS.indexOf(name) + 1;
+}
+
+/** Light the cord down to the injury. With several levels possible, the stretch in doubt stays dim. */
+function drawCord(levels) {
+  const ends = levels.map(litTo);
+  const first = Math.min(...ends);
+  const last = Math.max(...ends);
+  cord.forEach((cell, i) => {
+    cell.dataset.lit = i < first ? "on" : i < last ? "maybe" : "off";
+    cell.toggleAttribute("data-end", i === first - 1 && first < cord.length);
+  });
+  $("page").toggleAttribute("data-whole", first === cord.length);
+  const cut = $("cut");
+  cut.hidden = first === cord.length;
+  if (cut.hidden || cut.dataset.at === String(first)) return placeCut();
+  cut.dataset.at = first;
+  cut.style.animationDelay = `${first * 22}ms`;
+  cut.classList.remove("run");
+  void cut.offsetWidth;
+  cut.classList.add("run");
+  placeCut();
+}
+
+function placeCut() {
+  const at = Number($("cut").dataset.at);
+  const cell = cord[Math.max(0, at - 1)];
+  const box = cell.getBoundingClientRect();
+  $("cut").style.top = `${(at ? box.bottom : box.top) - $("cut").parentElement.getBoundingClientRect().top}px`;
 }
 
 function render() {
@@ -93,6 +131,8 @@ function render() {
   const levels = c.neurologicalLevelOfInjury.split(",");
   const nli = levels.length > 3 ? `${levels.length} possible` : levels.join(", ").replace("INT", "Intact");
   $("nli").textContent = nli;
+  $("nli").classList.toggle("long", nli.length > 4);
+  drawCord(levels);
   $("bar").textContent = `Grade ${$("grade").textContent}. Level: ${nli}`;
 
   const list = (value) => (value || "None").replace(/,/g, ", ");
@@ -158,6 +198,26 @@ for (const side of ["right", "left"]) {
     edited();
   });
 }
+new ResizeObserver(placeCut).observe($("sheet"));
+
+const menu = $("menu");
+const showMenu = (open) => {
+  menu.closest("header").toggleAttribute("data-open", open);
+  menu.setAttribute("aria-expanded", open);
+  menu.textContent = open ? "Close" : "Menu";
+  document.documentElement.style.overflowY = open ? "hidden" : "";
+};
+menu.addEventListener("click", () => showMenu(menu.getAttribute("aria-expanded") !== "true"));
+$("links").addEventListener("click", (e) => e.target.closest("a") && showMenu(false));
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || menu.getAttribute("aria-expanded") !== "true") return;
+  showMenu(false);
+  menu.focus();
+});
+// Tabbing out of the open menu, or widening the window, closes it.
+menu.closest("nav").addEventListener("focusout", (e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && showMenu(false));
+matchMedia("(min-width: 768px)").addEventListener("change", () => showMenu(false));
+
 copyButton("copy-request", "request");
 copyButton("copy-install", "install");
 $("version").textContent = `${ALGORITHM.name} ${ALGORITHM.version}`;

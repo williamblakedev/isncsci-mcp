@@ -13,39 +13,101 @@
 <meta property="og:image" content="https://williamblake.dev/isncsci/share.png">
 <meta property="og:image:alt" content="ISNCSCI classifier demo by William Blake">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/isncsci/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/isncsci/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fonts and light images are served by williamblake.dev. Opened anywhere else, the page falls back to system fonts. */
+@font-face { font-family: Archivo; src: url(/isncsci/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: Newsreader; src: url(/isncsci/newsreader.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(/isncsci/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+/* The same column, line and type sizes as williamblake.dev (globals.css there). */
 :root {
   color-scheme: dark;
-  --bg: #0b0a08; --raise: #13110e; --ink: #ece6da; --ink-2: #a8a195; --signal: #ff7a2e;
-  --rule: rgba(236, 230, 218, .14); --rule-strong: rgba(236, 230, 218, .3);
+  --bg: #0b0a08; --raise: #13110e; --ink: #ece6da; --ink-2: #a8a195; --ink-3: #8a8478; --signal: #ff7a2e; --hot: #ffc89a;
+  --rule: rgba(236, 230, 218, .12); --rule-strong: rgba(236, 230, 218, .24); --edge: rgba(236, 230, 218, .45);
   --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --serif: Newsreader, Georgia, serif;
+  --vw: 100vw;
+  --gut: clamp(20px, 4vw, 56px);
+  --cw: min(calc(var(--vw) - 2 * var(--gut)), max(1360px, min(70vw, 125vh)));
+  --cx0: calc((var(--vw) - var(--cw)) / 2);
+  --text-w: calc(var(--cw) * .42);
+  --gap: calc(var(--cw) * .03);
+  --stage-w: calc(var(--cw) - var(--text-w) - var(--gap));
+  /* Where the line runs, from the left of the column. */
+  --line-in: calc(var(--text-w) + var(--gap) + var(--stage-w) / 2);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Archivo, system-ui, sans-serif; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 40px 20px 72px; }
-h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; text-wrap: balance; }
-h2 { font-size: 1.125rem; margin: 0 0 8px; }
-p { margin: 0 0 12px; max-width: 65ch; color: var(--ink-2); }
-a { color: var(--ink); text-decoration-color: var(--signal); text-underline-offset: 3px; }
-.warning { color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 10px 14px; max-width: none; margin: 20px 0 32px; }
-.grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin-bottom: 16px; }
-label { font-size: .875rem; color: var(--ink-2); }
-label select { display: block; margin-top: 4px; }
-.check { display: flex; gap: 8px; align-items: center; min-height: 40px; color: var(--ink); }
-.check input { width: 18px; height: 18px; accent-color: var(--signal); }
-select, button { font: inherit; color: var(--ink); background: var(--raise); border: 1px solid var(--rule-strong); border-radius: 6px; min-height: 40px; padding: 0 10px; }
-button { cursor: pointer; font-size: .875rem; min-height: 36px; }
-button:hover, select:hover { border-color: var(--ink-2); }
-:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+html { font-size: max(100%, min(70vw, 125vh) / 85); background: var(--bg); overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 Archivo, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1 { font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.6rem); line-height: 1; margin: 0 0 1.5rem; font-weight: 760; font-stretch: 118%; letter-spacing: -.035em; text-wrap: balance; }
+h2 { font-size: 1.625rem; line-height: 1.15; font-weight: 700; font-stretch: 114%; letter-spacing: -.02em; margin: 0 0 1rem; }
+p { margin: 0 0 1rem; max-width: 60ch; color: var(--ink-2); font: clamp(1.0625rem, .98rem + .3vw, 1.25rem)/1.6 var(--serif); }
+a { color: var(--ink); text-decoration-color: rgba(255, 122, 46, .55); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.label { font-size: .75rem; font-weight: 600; font-stretch: 108%; letter-spacing: .14em; text-transform: uppercase; }
+.small, .small code { font-size: 1rem; line-height: 1.55; }
+code { font-family: var(--mono); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 2px; }
+
+/* The site's own nav */
+.skip { position: absolute; left: -999px; z-index: 50; background: var(--bg); padding: 12px 16px; }
+.skip:focus { position: fixed; left: 12px; top: 12px; }
+.top { position: fixed; inset: 0 0 auto; z-index: 40; background: var(--bg); }
+.top nav { margin: 0 var(--cx0); }
+.top .bar { display: flex; align-items: center; justify-content: space-between; height: 4rem; }
+.top a, .foot a { text-decoration: none; }
+.top ul, .foot ul { display: flex; list-style: none; margin: 0; padding: 0; }
+.top ul { gap: 2rem; }
+.top a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); }
+.top a.name { color: var(--ink); }
+.top a.cv { color: var(--signal); }
+#menu { display: none; }
+
+.page { position: relative; padding-top: 4rem; }
+.col { position: relative; margin: 0 var(--cx0); }
+/* The line down the page. On this one it's the spinal cord. */
+.line { position: absolute; top: 0; bottom: 0; left: calc(var(--cx0) + var(--line-in)); width: 1px; background: var(--rule-strong); }
+.line::after { content: ""; position: absolute; z-index: 1; top: 4rem; left: -7px; width: 15px; height: 8rem; background: url(/light/line-start.png) 0 0 / 100% 100%; }
+
+.exam { display: grid; grid-template-columns: var(--text-w) var(--stage-w); column-gap: var(--gap); padding-bottom: 6rem; }
+.words { display: flex; flex-direction: column; padding-top: clamp(3.5rem, 9vh, 6rem); }
+.warning { color: var(--ink); border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); padding: .875rem 0; margin: .75rem 0 2rem; max-width: none; }
+.warning strong { font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; }
+label { font-size: .9375rem; color: var(--ink-2); }
+label select { display: block; margin-top: .375rem; }
+.check { display: flex; gap: .625rem; align-items: center; min-height: 2.75rem; color: var(--ink); }
+.check input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--signal); }
+select, button { font: inherit; font-size: 1rem; color: var(--ink); background: var(--raise); border: 1px solid var(--edge); border-radius: 2px; min-height: 2.75rem; padding: 0 .75rem; }
+button { cursor: pointer; }
+@media (hover: hover) {
+  .top a:hover, .foot a:hover { color: var(--ink); }
+  a:hover, .top a.name:hover, .top a.cv:hover { color: var(--hot); }
+  button:hover, select:hover { border-color: var(--ink); }
+}
+
+.result { position: sticky; top: 5rem; padding-top: 3rem; }
+.headline { display: flex; gap: 3.5rem; }
+.headline span { display: block; font-size: .9375rem; color: var(--ink-2); }
+.headline strong { display: flex; align-items: center; min-height: 6.5rem; font-size: 6rem; font-weight: 820; font-stretch: 118%; line-height: 1; letter-spacing: -.04em; }
+.headline strong.long { font-size: 2.75rem; overflow-wrap: anywhere; }
+#grade { color: var(--signal); }
+#meaning { color: var(--ink); min-height: 1.6em; }
+
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th { font-weight: 500; color: var(--ink-2); font-size: .8125rem; }
-#sheet { table-layout: fixed; }
-#sheet td, #sheet tbody th { padding: 1px; height: 30px; text-align: center; }
-#sheet tbody th { font-family: var(--mono); }
-#sheet thead th { padding: 4px 1px; }
-#sheet thead tr:first-child th { color: var(--ink); font-size: .9375rem; }
-#sheet select { appearance: none; width: 100%; height: 28px; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 3px; text-align: center; text-align-last: center; font: .8125rem var(--mono); cursor: pointer; }
+th { font-weight: 500; color: var(--ink-2); font-size: .9375rem; }
+#details-table { margin-top: 1.25rem; }
+#details-table th, #details-table td { text-align: left; padding: .4375rem .5rem .4375rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+#details-table td { font: .9375rem/1.5 var(--mono); overflow-wrap: anywhere; }
+
+.stage { --above: clamp(7rem, 16vh, 10rem); position: relative; padding-top: var(--above); }
+/* It comes in under the nav, as on the other pages. */
+.lead-in { position: absolute; top: 0; left: calc(50% - 1px); width: 3px; height: var(--above); background: linear-gradient(transparent, var(--signal)); }
+#sheet { table-layout: fixed; position: relative; }
+#sheet td, #sheet tbody th { padding: 1px; height: 2rem; text-align: center; }
+#sheet thead th { padding: .25rem 1px; }
+#sheet thead tr:first-child th { color: var(--ink); font-size: 1.125rem; font-weight: 600; }
+#sheet select { appearance: none; display: block; width: 100%; height: calc(2rem - 2px); min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 2px; text-align: center; text-align-last: center; font: .9375rem var(--mono); cursor: pointer; }
 #sheet select:hover { border-color: var(--ink); }
 /* Filled = function present. The number is always shown, so colour isn't the only cue. */
 #sheet [data-fill="4"] { background: #b85112; color: #fff; }
@@ -53,97 +115,194 @@ th { font-weight: 500; color: var(--ink-2); font-size: .8125rem; }
 #sheet [data-fill="2"] { background: #673418; }
 #sheet [data-fill="1"] { background: #422617; }
 #sheet [data-fill="0"] { background: #1d1a16; }
-#sheet [data-fill="nt"] { background: transparent; border-style: dashed; border-color: var(--rule-strong); }
+#sheet [data-fill="nt"] { background: transparent; border-style: dashed; border-color: var(--edge); }
 #sheet option { background: var(--raise); color: var(--ink); }
-.other { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
-.other select { width: 100%; }
-.result { position: sticky; top: 24px; }
-.headline { display: flex; gap: 40px; margin-bottom: 4px; }
-.headline span { display: block; font-size: .875rem; color: var(--ink-2); }
-.headline strong { display: flex; align-items: center; min-height: 84px; font-size: 4.5rem; line-height: 1; letter-spacing: -.03em; }
-.headline strong.long, #nli { font-size: 2.5rem; overflow-wrap: anywhere; }
-#grade { color: var(--signal); }
-#meaning { color: var(--ink); }
-#details-table { margin: 16px 0 32px; }
-#details-table th, #details-table td { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-#details-table td { font: .875rem/1.5 var(--mono); overflow-wrap: anywhere; }
-.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
-.code-head h2 { margin: 0; }
-pre { margin: 0 0 24px; background: var(--raise); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; font: .8125rem/1.55 var(--mono); overflow: auto; max-height: 260px; }
-footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule); }
-footer p { font-size: .875rem; }
-.code { margin-top: 40px; }
+
+/* The cord: one segment a level, lit from the top down to the level of injury. */
+.cord { position: relative; }
+.cord span { position: relative; z-index: 2; background: var(--bg); padding: 0 .25rem; }
+#sheet tbody .cord { font: 500 .875rem var(--mono); color: var(--ink-3); transition: color .3s calc(var(--i) * 22ms); }
+.cord::before, .cord::after { content: ""; position: absolute; inset: 0 auto; left: 50%; }
+.cord::before { width: 1px; background: var(--rule-strong); }
+.cord::after { width: 3px; margin-left: -1px; background: var(--signal); box-shadow: 0 0 10px rgba(255, 122, 46, .55); transform: scaleY(0); transform-origin: top; transition: transform .12s linear calc(var(--i, 0) * 22ms); }
+.cord[data-lit="on"]::after, thead .cord::after { transform: none; }
+/* Untested scores leave more than one level possible. */
+.cord[data-lit="maybe"]::after { transform: none; opacity: .35; box-shadow: none; }
+#sheet tbody .cord[data-lit="on"] { color: var(--ink); }
+#sheet tbody .cord[data-lit="maybe"] { color: var(--ink-2); }
+#sheet tbody .cord[data-end] { color: var(--hot); font-weight: 700; }
+/* Where it stops, light runs off to the answer. */
+#cut { position: absolute; left: calc(var(--gap) * -1); right: 50%; height: 2px; margin-top: -1px; background: linear-gradient(to left, var(--hot), var(--signal) 12%, transparent); pointer-events: none; z-index: 3; transform-origin: right; }
+#cut.run { animation: cut .5s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes cut { from { transform: scaleX(0); } }
+
+/* Nothing here crosses the line: a column each side of it. */
+.sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 3.5rem; padding-top: 2.5rem; }
+.sides select { width: 100%; }
+.sides p { margin: .5rem 0 0; }
+.rest::before { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--signal); box-shadow: 0 0 10px rgba(255, 122, 46, .55); transform: scaleY(0); transform-origin: top; transition: transform .4s ease-out .6s; }
+.sides.rest::before { left: 50%; }
+.row.rest::before { left: var(--line-in); transition-delay: 1s; }
+[data-whole] .rest::before { transform: none; }
+
+.row { position: relative; display: grid; grid-template-columns: calc(var(--line-in) - 3rem) 1fr; column-gap: 5.5rem; padding: 3.5rem 0; }
+.row::after { content: ""; position: absolute; top: 0; left: 0; width: calc(var(--line-in) - 3rem); height: 1px; background: var(--rule-strong); }
+pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border-radius: 2px; padding: 1rem 1.125rem; font: .9375rem/1.6 var(--mono); overflow: auto; max-height: 20rem; }
+.row .side { padding-top: 2.875rem; }
+.row .side p { margin-top: 1.25rem; }
+.notes { padding-bottom: 3rem; }
+.foot { border-top: 1px solid var(--rule); position: relative; background: var(--bg); }
+.foot .col { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 2rem 0; font: .8125rem/1.5 var(--mono); }
+.foot ul { flex-wrap: wrap; gap: 0 1.5rem; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); }
+.foot span { color: var(--ink-3); }
+.hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 /* Hidden on wide screens, but still announced by screen readers. */
 #bar { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 860px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
-  .result { position: static; }
-  #sheet td, #sheet tbody th { height: 38px; }
-  #sheet select { height: 36px; font-size: 1rem; }
-  .wrap { padding-bottom: 96px; }
-  #bar { width: auto; height: auto; clip-path: none; inset: auto 0 0; padding: 12px 20px; background: var(--raise); border-top: 1px solid var(--rule-strong); color: var(--ink); text-align: center; font-weight: 600; }
+
+@media (max-width: 899px) {
+  .line, .rest::before, .row::after { display: none; }
+  .top nav, .col { margin: 0 var(--gut); }
+  .exam { display: flex; flex-direction: column; padding-bottom: 3rem; }
+  /* The answer, then the sheet, then the details. */
+  .words, .result { display: contents; }
+  h1 { padding-top: 3rem; }
+  #result-title { margin-top: 2.5rem; }
+  .stage { order: 1; }
+  #details-table { order: 2; margin-top: 2.5rem; }
+  #sheet thead tr + tr th { font-size: .8125rem; }
+  .headline strong { font-size: 4.5rem; min-height: 5rem; }
+  .headline strong.long { font-size: 2.25rem; }
+  .stage { --above: 3.5rem; }
+  #sheet td, #sheet tbody th { height: 2.75rem; }
+  #sheet select { height: calc(2.75rem - 2px); font-size: 1rem; }
+  #cut { left: 0; }
+  .sides { gap: 1.25rem 1rem; }
+  .sides label { display: flex; flex-direction: column; justify-content: space-between; }
+  .sides p { grid-column: 1 / -1; }
+  .row { display: block; padding: 2.5rem 0; border-top: 1px solid var(--rule-strong); }
+  .row .side { padding-top: 1rem; }
+  .foot .col { flex-direction: column; align-items: flex-start; padding-bottom: 6rem; }
+  #bar { width: auto; height: auto; clip-path: none; inset: auto 0 0; padding: .75rem 1.25rem; background: var(--raise); border-top: 1px solid var(--rule-strong); color: var(--ink); text-align: center; font-weight: 600; z-index: 30; }
 }
+@media (max-width: 767px) {
+  #menu { display: block; border: 0; background: none; margin-right: -.75rem; }
+  .top ul { display: none; }
+  .top[data-open] { bottom: 0; overflow-y: auto; }
+  .top[data-open] .bar { flex-wrap: wrap; height: auto; }
+  .top[data-open] .name, .top[data-open] #menu { min-height: 4rem; }
+  .top[data-open] ul { display: block; width: 100%; border-top: 1px solid var(--rule); padding: .5rem 0 1.5rem; }
+  .top[data-open] ul a { min-height: 3.5rem; font-size: 1.75rem; font-weight: 760; font-stretch: 118%; letter-spacing: -.035em; text-transform: none; color: var(--ink); }
+  .top[data-open] ul a.cv { color: var(--signal); }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) { .cord::after { background: Highlight; forced-color-adjust: none; } .line::after, .lead-in, #cut { display: none; } }
 </style>
+<script>
+/* The width without the scrollbar, so the line sits exactly where it does on the rest of the site. */
+{ const set = () => document.documentElement.style.setProperty("--vw", document.documentElement.clientWidth + "px"); set(); addEventListener("resize", set); addEventListener("DOMContentLoaded", () => new ResizeObserver(set).observe(document.documentElement)); }
+</script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>ISNCSCI spinal cord injury classifier</h1>
-    <p>Change any exam score to see the injury level and ASIA Impairment Scale grade update. This is a browser demo of <a href="https://github.com/williamblakedev/isncsci-mcp">isncsci-mcp</a>, which gives AI assistants the same calculation.</p>
-    <p class="warning"><strong>For education and software testing only.</strong> This is not a medical device. Don't use it for clinical decisions. Scores stay in your browser.</p>
-  </header>
-  <main class="grid">
-    <section aria-labelledby="exam-title">
-      <h2 id="exam-title">Exam scores</h2>
-      <div class="controls">
-        <label>Example <select id="example"><option value="" disabled>Your own scores</option></select></label>
-        <label class="check"><input type="checkbox" id="fill"> Also change every level below</label>
+<a class="skip label" href="#main">Skip to content</a>
+<header class="top">
+  <nav aria-label="Main">
+    <div class="bar">
+      <a class="name label" href="/">William Blake</a>
+      <button id="menu" class="label" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+      <ul id="links" class="label">
+        <li><a href="/#work">Work</a></li>
+        <li><a href="/#more">Projects</a></li>
+        <li><a href="/writing">Writing</a></li>
+        <li><a href="/#background">Background</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a class="cv" href="/William-Blake-CV.pdf" download>CV</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+<div class="page" id="page">
+  <div class="line" aria-hidden="true"></div>
+  <main id="main" class="col">
+    <div class="exam">
+      <div class="words">
+        <h1>ISNCSCI spinal cord injury classifier</h1>
+        <p>Change any exam score to see the injury level and ASIA Impairment Scale grade update. This is a browser demo of <a href="https://github.com/williamblakedev/isncsci-mcp">isncsci-mcp</a>, which gives AI assistants the same calculation.</p>
+        <p class="warning small"><strong>For education and software testing only.</strong> This is not a medical device. Don't use it for clinical decisions. Scores stay in your browser.</p>
+        <div class="controls">
+          <label>Example <select id="example"><option value="" disabled>Your own scores</option></select></label>
+          <label class="check"><input type="checkbox" id="fill"> Also change every level below</label>
+        </div>
+        <section class="result" aria-labelledby="result-title">
+          <h2 id="result-title">Classification</h2>
+          <div class="headline">
+            <div><span>ASIA grade</span><strong id="grade"></strong></div>
+            <div><span>Level of injury</span><strong id="nli"></strong></div>
+          </div>
+          <p id="meaning"></p>
+          <table id="details-table">
+            <thead><tr><td></td><th scope="col">Right</th><th scope="col">Left</th></tr></thead>
+            <tbody id="details"></tbody>
+          </table>
+        </section>
       </div>
-      <table id="sheet">
-        <thead>
-          <tr><th colspan="3" scope="colgroup">Right</th><td></td><th colspan="3" scope="colgroup">Left</th></tr>
-          <tr><th scope="col">Motor</th><th scope="col">Touch</th><th scope="col">Pin</th><th scope="col">Level</th><th scope="col">Touch</th><th scope="col">Pin</th><th scope="col">Motor</th></tr>
-        </thead>
-        <tbody id="scores"></tbody>
-      </table>
-      <div class="other">
-        <label>Voluntary anal contraction <select id="vac"></select></label>
-        <label>Deep anal pressure <select id="dap"></select></label>
-        <label>Lowest non-key muscle, right <select id="nonkey-right"></select></label>
-        <label>Lowest non-key muscle, left <select id="nonkey-left"></select></label>
+      <section class="stage" aria-labelledby="exam-title">
+        <h2 id="exam-title" class="hidden">Exam scores</h2>
+        <div class="lead-in" aria-hidden="true"></div>
+        <table id="sheet">
+          <thead>
+            <tr><th colspan="3" scope="colgroup">Right</th><td class="cord"></td><th colspan="3" scope="colgroup">Left</th></tr>
+            <tr><th scope="col">Motor</th><th scope="col">Touch</th><th scope="col">Pin</th><th scope="col" class="cord"><span>Level</span></th><th scope="col">Touch</th><th scope="col">Pin</th><th scope="col">Motor</th></tr>
+          </thead>
+          <tbody id="scores"></tbody>
+        </table>
+        <div id="cut" aria-hidden="true"></div>
+        <div class="sides rest">
+          <label>Voluntary anal contraction <select id="vac"></select></label>
+          <label>Deep anal pressure <select id="dap"></select></label>
+          <label>Lowest non-key muscle, right <select id="nonkey-right"></select></label>
+          <label>Lowest non-key muscle, left <select id="nonkey-left"></select></label>
+          <p class="small">Motor runs from 0 to 5, touch and pin prick from 0 to 2. NT means not tested.</p>
+          <p class="small">A star marks impairment not caused by the spinal cord injury: <code>*</code> is treated as not normal, <code>**</code> as normal.</p>
+        </div>
+      </section>
+    </div>
+    <section class="row rest" aria-labelledby="request-title">
+      <div>
+        <h2 id="request-title">What an AI assistant sends</h2>
+        <pre id="request" tabindex="0" aria-label="Tool input as JSON"></pre>
       </div>
-      <p style="margin-top:20px;font-size:.875rem">Motor runs from 0 to 5, touch and pin prick from 0 to 2. NT means not tested. A star marks impairment not caused by the spinal cord injury: <code>*</code> is treated as not normal, <code>**</code> as normal.</p>
+      <div class="side"><button id="copy-request" type="button">Copy</button></div>
     </section>
-    <section class="result" aria-labelledby="result-title">
-      <h2 id="result-title">Classification</h2>
-      <div class="headline">
-        <div><span>ASIA grade</span><strong id="grade"></strong></div>
-        <div><span>Level of injury</span><strong id="nli"></strong></div>
+    <section class="row rest" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">Add it to Claude Code</h2>
+        <pre id="install" tabindex="0" aria-label="Install command">claude mcp add isncsci -- npx -y isncsci-mcp</pre>
       </div>
-      <p id="meaning"></p>
-      <table id="details-table">
-        <thead><tr><td></td><th scope="col">Right</th><th scope="col">Left</th></tr></thead>
-        <tbody id="details"></tbody>
-      </table>
+      <div class="side">
+        <button id="copy-install" type="button">Copy</button>
+        <p class="small">Then give it a set of exam scores and ask for the classification. It needs Node 20 or later, and works with other MCP clients too.</p>
+      </div>
+    </section>
+    <section class="row rest notes" aria-label="Notes">
+      <div>
+        <p class="small">ZPP is the zone of partial preservation. INT means intact, NA not applicable and ND not determinable.</p>
+        <p class="small">Classified by <a href="https://github.com/praxis-isncsci/algorithm">Praxis Spinal Cord Institute's algorithm</a> (<span id="version"></span>). This demo isn't affiliated with or endorsed by Praxis or ASIA.</p>
+      </div>
     </section>
   </main>
-  <div class="grid code">
-    <section>
-      <div class="code-head"><h2>What an AI assistant sends</h2><button id="copy-request" type="button">Copy</button></div>
-      <pre id="request" tabindex="0" aria-label="Tool input as JSON"></pre>
-    </section>
-    <section>
-      <div class="code-head"><h2>Add it to Claude Code</h2><button id="copy-install" type="button">Copy</button></div>
-      <pre id="install" tabindex="0" aria-label="Install command">claude mcp add isncsci -- npx -y isncsci-mcp</pre>
-      <p>Then give it a set of exam scores and ask for the classification. It needs Node 20 or later, and works with other MCP clients too.</p>
-    </section>
-  </div>
-  <footer>
-    <p>ZPP is the zone of partial preservation. INT means intact, NA not applicable and ND not determinable.</p>
-    <p>Classified by <a href="https://github.com/praxis-isncsci/algorithm">Praxis Spinal Cord Institute's algorithm</a> (<span id="version"></span>). This demo isn't affiliated with or endorsed by Praxis or ASIA.</p>
-    <p>Made by <a href="https://williamblake.dev">William Blake</a>, software engineer in Auckland, New Zealand.</p>
-  </footer>
 </div>
+<footer class="foot">
+  <div class="col">
+    <span>William Blake · Auckland, New Zealand</span>
+    <ul>
+      <li><a href="/about">About</a></li>
+      <li><a href="/writing">Writing</a></li>
+      <li><a href="/services">Freelance</a></li>
+      <li><a href="https://github.com/williamblakedev/isncsci-mcp">Source</a></li>
+    </ul>
+  </div>
+</footer>
 <div id="bar" role="status"></div>
 <script type="module">/*SCRIPT*/</script>
 </body>
