@@ -1,4 +1,4 @@
-// Bundles the demo into one HTML file that can be hosted anywhere.
+// Bundles the demo into one HTML file for williamblake.dev, which serves its fonts and images.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";

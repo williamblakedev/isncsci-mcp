@@ -77,7 +77,7 @@ npm test
 npm run build:demo
 ```
 
-The last command writes the browser demo to `demo/dist/index.html`, a single file that makes no network requests.
+The last command writes the browser demo to `demo/dist/index.html`, a single file for williamblake.dev, which serves its fonts and light images. The classifier runs in the browser and sends no scores anywhere.
 
 ## Licence
 
