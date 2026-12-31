@@ -17,8 +17,8 @@ const MUSCLES = {
 // Where the exam tests touch and pin prick for each level.
 const PLACES = {
   C2: "behind the ear", C3: "above the collarbone", C4: "top of the shoulder", C5: "outer elbow", C6: "thumb", C7: "middle finger", C8: "little finger",
-  T1: "inner elbow", T2: "armpit", T3: "third rib space", T4: "nipple line", T5: "fifth rib space", T6: "foot of the breastbone", T7: "seventh rib space",
-  T8: "eighth rib space", T9: "ninth rib space", T10: "navel", T11: "below the navel", T12: "groin crease", L1: "upper thigh", L2: "mid thigh",
+  T1: "inner elbow", T2: "armpit", T3: "third rib space", T4: "nipple line", T5: "fifth rib space", T6: "foot of the breastbone", T7: "a quarter of the way from breastbone to navel",
+  T8: "halfway from breastbone to navel", T9: "three quarters of the way from breastbone to navel", T10: "navel", T11: "below the navel", T12: "groin crease", L1: "upper thigh", L2: "mid thigh",
   L3: "inner knee", L4: "inner ankle", L5: "top of the foot", S1: "outer heel", S2: "back of the knee", S3: "sitting bone", S4_5: "beside the anus",
 };
 const COMPLETE = { C: "Complete", I: "Incomplete" };
@@ -77,21 +77,25 @@ function buildBody() {
   body.append(cut);
 }
 
-/** Say what a level is, and pick it out on the body. */
-function point(level) {
+/** Say what the level being pointed at or edited is, and pick it out on the body. */
+const at = {};
+function point(change) {
+  const { hovered, focused } = Object.assign(at, change);
+  const level = hovered ?? focused;
   for (const n of nerves) n.group.toggleAttribute("data-at", n.level === level);
-  $("where").textContent = level
-    ? `${shown(level)}: ${PLACES[level]}${MUSCLES[level] ? `, ${MUSCLES[level]}` : ""}`
-    : "Brighter means more feeling";
+  const text = level && `${shown(level)}: ${PLACES[level]}${MUSCLES[level] ? `, ${MUSCLES[level]}` : ""}`;
+  $("where").textContent = text ?? "Brighter means more feeling";
+  // On phones the body has scrolled away by the time you're in the sheet, so the bar says it too.
+  $("bar-where").textContent = text ?? "";
 }
 
 function buildTable() {
   for (const level of SENSORY_LEVELS) {
     const row = el("tr");
-    row.addEventListener("focusin", () => point(level));
-    row.addEventListener("focusout", () => point());
-    row.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && point(level));
-    row.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && point());
+    row.addEventListener("focusin", () => point({ focused: level }));
+    row.addEventListener("focusout", () => point({ focused: undefined }));
+    row.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && point({ hovered: level }));
+    row.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && point({ hovered: undefined }));
     for (const column of COLUMNS) {
       if (!column) {
         const cell = el("th", { scope: "row", className: "level" }, el("span", { textContent: shown(level) }), el("span", { textContent: shown(level), ariaHidden: "true" }));
@@ -104,12 +108,16 @@ function buildTable() {
       const cell = el("td");
       if (levels.includes(level)) {
         const select = el("select", {}, ...(type === "motor" ? MOTOR : SENSORY).map((v) => option(v)));
-        select.setAttribute("aria-label", `${side === "right" ? "Right" : "Left"} ${NAMES[type]} ${shown(level)}${type === "motor" ? `, ${MUSCLES[level]}` : ""}`);
+        select.setAttribute("aria-label", `${side === "right" ? "Right" : "Left"} ${NAMES[type]} ${shown(level)}, ${(type === "motor" ? MUSCLES : PLACES)[level]}`);
         select.dataset.type = type;
+        // Arrow keys change the score at every step. Coming back to where it was puts the levels below back too.
+        let before = {};
+        select.addEventListener("focus", () => (before = { ...exam[side][type] }));
         select.addEventListener("change", () => {
           const from = levels.indexOf(level);
           const changed = $("fill").checked ? levels.slice(from) : [level];
-          for (const l of changed) exam[side][type][l] = select.value;
+          const back = select.value === before[level];
+          for (const l of changed) exam[side][type][l] = back ? before[l] : select.value;
           edited();
         });
         selects.push({ select, side, type, level });
@@ -187,7 +195,7 @@ function render() {
   $("nli").textContent = nli;
   $("nli").classList.toggle("long", nli.length > 3);
   drawCord(levels);
-  $("bar").textContent = `Grade ${$("grade").textContent}. Level: ${nli}`;
+  $("bar-result").textContent = `Grade ${$("grade").textContent}. Level: ${nli}`;
 
   const list = (value) => (value || "None").replace(/,/g, ", ");
   const rows = [

@@ -122,7 +122,6 @@ th { font-weight: 500; color: var(--ink-2); font-size: .9375rem; }
 /* As in the assessment tool, the body stands between the two sides. The site's line is its spinal cord. */
 #sheet col.score { width: var(--score); }
 #sheet tbody th { font: 500 .875rem var(--mono); color: var(--ink-3); }
-.level { padding: 0; }
 #sheet .level span { float: left; width: var(--name); }
 #sheet .level span + span { float: right; }
 #sheet .level[data-lit="on"] { color: var(--ink); }
@@ -135,7 +134,7 @@ th { font-weight: 500; color: var(--ink-2); font-size: .9375rem; }
 #body .skin { stroke: rgba(236, 230, 218, .3); }
 #body .bone { stroke: var(--rule-strong); }
 #body .cord-line { stroke: var(--rule-strong); }
-#body .lit, #body .maybe { stroke: var(--signal); stroke-width: 3px; transition: y2 .4s; }
+#body .lit, #body .maybe { stroke: var(--signal); stroke-width: 3px; }
 #body .lit { filter: drop-shadow(0 0 5px rgba(255, 122, 46, .7)); }
 #body .maybe { opacity: .35; }
 #body #cut { stroke: var(--hot); stroke-width: 2px; }
@@ -152,7 +151,7 @@ th { font-weight: 500; color: var(--ink-2); font-size: .9375rem; }
 #body .nerve[data-feel="nt"] path { stroke-dasharray: 2 4; }
 #body .nerve[data-at] * { stroke: var(--hot); stroke-width: 2px; }
 #body .nerve[data-at] circle { fill: var(--hot); }
-#where { display: inline-block; margin: .75rem 0 0; padding: .25rem .5rem; background: var(--bg); color: var(--ink-2); font: .9375rem/1.4 var(--mono); min-height: 3.1em; position: relative; }
+#where { display: inline-block; margin: .75rem 0 0; padding: .25rem .5rem; background: var(--bg); color: var(--ink-2); font: .9375rem/1.4 var(--mono); min-height: 3.1em; position: sticky; bottom: 1rem; }
 
 /* Nothing here crosses the line: a column each side of it. */
 .sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 3.5rem; padding-top: 2.5rem; }
@@ -200,7 +199,9 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
   #sheet td, #sheet tbody th { height: 2.75rem; }
   #sheet select { height: calc(2.75rem - 2px); font-size: 1rem; }
   .chart { position: relative; top: auto; left: auto; right: auto; width: min(17rem, 70vw); margin: 0 auto 2.5rem; padding-top: 0; }
-  #where { min-height: 0; }
+  #where { min-height: 0; position: static; }
+  #bar span { display: block; }
+  #bar-where { color: var(--ink-2); font-weight: 400; font-size: .9375rem; }
   #sheet col.score { width: auto; }
   #sheet .level span { float: none; }
   #sheet .level span + span { display: none; }
@@ -224,7 +225,13 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 @media (forced-colors: active) { #body * { stroke: CanvasText; }  #body .nerve * { stroke: CanvasText; } #body .nerve:is([data-feel="3"], [data-feel="4"]) circle { fill: CanvasText; } #body .nerve:is([data-feel="0"], [data-feel="1"]) { opacity: .35; } #body :is(.lit, #cut, .nerve[data-at] *) { stroke: Highlight; } .line::after, .lead-in { display: none; } }
-@media print { .top { position: static; } #bar { display: none; } }
+@media print {
+  .top { position: static; }
+  #bar { display: none; }
+  #body .skin, #body .cord-line { stroke: #999; }
+  #body .nerve { --feel: #ccc; } #body .nerve[data-feel="nt"] { --feel: #888; }
+  #body .nerve circle { fill: #fff; }
+}
 </style>
 <script>
 /* The width without the scrollbar, so the line sits exactly where it does on the rest of the site. */
@@ -282,7 +289,7 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
           <p id="where"></p>
         </div>
         <table id="sheet">
-          <colgroup><col class="score" span="3"><col><col class="score" span="3"></colgroup>
+          <colgroup><col class="score" span="3"></colgroup><colgroup><col></colgroup><colgroup><col class="score" span="3"></colgroup>
           <thead>
             <tr><th colspan="3" scope="colgroup">Right</th><td></td><th colspan="3" scope="colgroup">Left</th></tr>
             <tr><th scope="col">Motor</th><th scope="col">Touch</th><th scope="col">Pin</th><th scope="col"><span class="hidden">Level</span></th><th scope="col">Touch</th><th scope="col">Pin</th><th scope="col">Motor</th></tr>
@@ -335,7 +342,7 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
     </ul>
   </div>
 </footer>
-<div id="bar" role="status"></div>
+<div id="bar"><span id="bar-where" aria-hidden="true"></span><span id="bar-result" role="status"></span></div>
 <script type="module">/*SCRIPT*/</script>
 </body>
 </html>
