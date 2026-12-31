@@ -29,6 +29,7 @@ const option = (value, label = value) => el("option", { value, textContent: labe
 let exam;
 const selects = [];
 const cord = [];
+const cut = el("div", { id: "cut", ariaHidden: "true" });
 
 function paint(select, value) {
   select.value = value;
@@ -85,22 +86,12 @@ function drawCord(levels) {
     cell.toggleAttribute("data-end", i === first - 1 && first < cord.length);
   });
   $("page").toggleAttribute("data-whole", first === cord.length);
-  const cut = $("cut");
-  cut.hidden = first === cord.length;
-  if (cut.hidden || cut.dataset.at === String(first)) return placeCut();
-  cut.dataset.at = first;
+  if (first === cord.length) return cut.remove();
+  const cell = cord[Math.max(0, first - 1)];
+  cut.toggleAttribute("data-above", first === 0);
+  if (cut.parentElement === cell) return;
   cut.style.animationDelay = `${first * 22}ms`;
-  cut.classList.remove("run");
-  void cut.offsetWidth;
-  cut.classList.add("run");
-  placeCut();
-}
-
-function placeCut() {
-  const at = Number($("cut").dataset.at);
-  const cell = cord[Math.max(0, at - 1)];
-  const box = cell.getBoundingClientRect();
-  $("cut").style.top = `${(at ? box.bottom : box.top) - $("cut").parentElement.getBoundingClientRect().top}px`;
+  cell.append(cut);
 }
 
 function render() {
@@ -131,7 +122,7 @@ function render() {
   const levels = c.neurologicalLevelOfInjury.split(",");
   const nli = levels.length > 3 ? `${levels.length} possible` : levels.join(", ").replace("INT", "Intact");
   $("nli").textContent = nli;
-  $("nli").classList.toggle("long", nli.length > 4);
+  $("nli").classList.toggle("long", nli.length > 3);
   drawCord(levels);
   $("bar").textContent = `Grade ${$("grade").textContent}. Level: ${nli}`;
 
@@ -198,8 +189,6 @@ for (const side of ["right", "left"]) {
     edited();
   });
 }
-new ResizeObserver(placeCut).observe($("sheet"));
-
 const menu = $("menu");
 const showMenu = (open) => {
   menu.closest("header").toggleAttribute("data-open", open);
@@ -208,7 +197,7 @@ const showMenu = (open) => {
   document.documentElement.style.overflowY = open ? "hidden" : "";
 };
 menu.addEventListener("click", () => showMenu(menu.getAttribute("aria-expanded") !== "true"));
-$("links").addEventListener("click", (e) => e.target.closest("a") && showMenu(false));
+menu.closest("nav").addEventListener("click", (e) => e.target.closest("a") && showMenu(false));
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || menu.getAttribute("aria-expanded") !== "true") return;
   showMenu(false);

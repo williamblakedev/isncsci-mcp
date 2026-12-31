@@ -38,7 +38,7 @@
   --line-in: calc(var(--text-w) + var(--gap) + var(--stage-w) / 2);
 }
 * { box-sizing: border-box; }
-html { font-size: max(100%, min(70vw, 125vh) / 85); background: var(--bg); overflow-x: clip; }
+html { font-size: max(100%, min(70vw, 125vh) / 85); background: var(--bg); overflow-x: clip; scroll-padding: 5rem 0 2rem; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 Archivo, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 h1 { font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.6rem); line-height: 1; margin: 0 0 1.5rem; font-weight: 760; font-stretch: 118%; letter-spacing: -.035em; text-wrap: balance; }
 h2 { font-size: 1.625rem; line-height: 1.15; font-weight: 700; font-stretch: 114%; letter-spacing: -.02em; margin: 0 0 1rem; }
@@ -71,9 +71,9 @@ code { font-family: var(--mono); }
 
 .exam { display: grid; grid-template-columns: var(--text-w) var(--stage-w); column-gap: var(--gap); padding-bottom: 6rem; }
 .words { display: flex; flex-direction: column; padding-top: clamp(3.5rem, 9vh, 6rem); }
-.warning { color: var(--ink); border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); padding: .875rem 0; margin: .75rem 0 2rem; max-width: none; }
+.warning { color: var(--ink); border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); padding: .875rem 0; margin: 0 0 1.5rem; max-width: none; }
 .warning strong { font-weight: 600; }
-.controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; margin-top: 1rem; }
 label { font-size: .9375rem; color: var(--ink-2); }
 label select { display: block; margin-top: .375rem; }
 .check { display: flex; gap: .625rem; align-items: center; min-height: 2.75rem; color: var(--ink); }
@@ -87,7 +87,7 @@ button { cursor: pointer; }
 }
 
 .result { position: sticky; top: 5rem; padding-top: 3rem; }
-.headline { display: flex; gap: 3.5rem; }
+.headline { display: flex; flex-wrap: wrap; gap: 0 3.5rem; }
 .headline span { display: block; font-size: .9375rem; color: var(--ink-2); }
 .headline strong { display: flex; align-items: center; min-height: 6.5rem; font-size: 6rem; font-weight: 820; font-stretch: 118%; line-height: 1; letter-spacing: -.04em; }
 .headline strong.long { font-size: 2.75rem; overflow-wrap: anywhere; }
@@ -131,9 +131,9 @@ th { font-weight: 500; color: var(--ink-2); font-size: .9375rem; }
 #sheet tbody .cord[data-lit="on"] { color: var(--ink); }
 #sheet tbody .cord[data-lit="maybe"] { color: var(--ink-2); }
 #sheet tbody .cord[data-end] { color: var(--hot); font-weight: 700; }
-/* Where it stops, light runs off to the answer. */
-#cut { position: absolute; left: calc(var(--gap) * -1); right: 50%; height: 2px; margin-top: -1px; background: linear-gradient(to left, var(--hot), var(--signal) 12%, transparent); pointer-events: none; z-index: 3; transform-origin: right; }
-#cut.run { animation: cut .5s cubic-bezier(.2, .7, .2, 1) both; }
+/* Where it stops, light runs off to the answer. It sits inside the level's own cell, so it can't point at another. */
+#cut { position: absolute; right: 50%; bottom: -1px; width: calc(350% + var(--gap)); height: 2px; background: linear-gradient(to left, var(--hot), var(--signal) 12%, transparent); pointer-events: none; z-index: 3; transform-origin: right; animation: cut .5s cubic-bezier(.2, .7, .2, 1) both; }
+#cut[data-above] { bottom: auto; top: -1px; }
 @keyframes cut { from { transform: scaleX(0); } }
 
 /* Nothing here crosses the line: a column each side of it. */
@@ -161,6 +161,7 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
 #bar { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 899px) {
+  html { scroll-padding-bottom: 4.5rem; }
   .line, .rest::before, .row::after { display: none; }
   .top nav, .col { margin: 0 var(--gut); }
   .exam { display: flex; flex-direction: column; padding-bottom: 3rem; }
@@ -176,7 +177,7 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
   .stage { --above: 3.5rem; }
   #sheet td, #sheet tbody th { height: 2.75rem; }
   #sheet select { height: calc(2.75rem - 2px); font-size: 1rem; }
-  #cut { left: 0; }
+  #cut { width: 350%; }
   .sides { gap: 1.25rem 1rem; }
   .sides label { display: flex; flex-direction: column; justify-content: space-between; }
   .sides p { grid-column: 1 / -1; }
@@ -197,6 +198,8 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 @media (forced-colors: active) { .cord::after { background: Highlight; forced-color-adjust: none; } .line::after, .lead-in, #cut { display: none; } }
+/* The column heads repeat on each sheet of paper, so the light stays out of them. */
+@media print { .top { position: static; } #bar, thead .cord::after { display: none; } }
 </style>
 <script>
 /* The width without the scrollbar, so the line sits exactly where it does on the rest of the site. */
@@ -227,8 +230,8 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
     <div class="exam">
       <div class="words">
         <h1>ISNCSCI spinal cord injury classifier</h1>
-        <p>Change any exam score to see the injury level and ASIA Impairment Scale grade update. This is a browser demo of <a href="https://github.com/williamblakedev/isncsci-mcp">isncsci-mcp</a>, which gives AI assistants the same calculation.</p>
         <p class="warning small"><strong>For education and software testing only.</strong> This is not a medical device. Don't use it for clinical decisions. Scores stay in your browser.</p>
+        <p>Change any exam score to see the injury level and ASIA Impairment Scale grade update. This is a browser demo of <a href="https://github.com/williamblakedev/isncsci-mcp">isncsci-mcp</a>, which gives AI assistants the same calculation.</p>
         <div class="controls">
           <label>Example <select id="example"><option value="" disabled>Your own scores</option></select></label>
           <label class="check"><input type="checkbox" id="fill"> Also change every level below</label>
@@ -256,7 +259,6 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
           </thead>
           <tbody id="scores"></tbody>
         </table>
-        <div id="cut" aria-hidden="true"></div>
         <div class="sides rest">
           <label>Voluntary anal contraction <select id="vac"></select></label>
           <label>Deep anal pressure <select id="dap"></select></label>
