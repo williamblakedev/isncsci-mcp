@@ -4,12 +4,12 @@
   "title": "ISNCSCI Classifier",
   "description": "Classify ISNCSCI spinal cord injury exams. For education and testing, not clinical use.",
   "repository": { "url": "https://github.com/williamblakedev/isncsci-mcp", "source": "github" },
-  "version": "0.1.2",
+  "version": "0.1.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "isncsci-mcp",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "transport": { "type": "stdio" }
     }
   ]

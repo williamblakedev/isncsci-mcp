@@ -1,0 +1,30 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing: no stored token, and provenance is added
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24" # its npm supports trusted publishing
+          registry-url: https://registry.npmjs.org
+      - name: The release tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+      - run: npm ci
+      - run: npm publish # runs the tests first (prepublishOnly)

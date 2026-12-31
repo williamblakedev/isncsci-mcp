@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Published from GitHub Actions, so npm shows which commit the package was built from.
+- The npm homepage is now the browser demo. The tool is unchanged.
+
 ## 0.1.2
 
 - Scores sent as whole numbers (`5`) are now read like their text (`"5"`). Other values are still refused.
