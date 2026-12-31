@@ -14,12 +14,15 @@ const MUSCLES = {
   C5: "elbow flexors", C6: "wrist extensors", C7: "elbow extensors", C8: "finger flexors", T1: "little finger abductors",
   L2: "hip flexors", L3: "knee extensors", L4: "ankle dorsiflexors", L5: "long toe extensors", S1: "ankle plantar flexors",
 };
-// Where the exam tests touch and pin prick for each level.
+// Where the exam tests touch and pin prick for each level, from ASIA's Key Sensory Points guide, in plain words.
 const PLACES = {
-  C2: "behind the ear", C3: "above the collarbone", C4: "top of the shoulder", C5: "outer elbow", C6: "thumb", C7: "middle finger", C8: "little finger",
-  T1: "inner elbow", T2: "armpit", T3: "third rib space", T4: "nipple line", T5: "fifth rib space", T6: "foot of the breastbone", T7: "a quarter of the way from breastbone to navel",
-  T8: "halfway from breastbone to navel", T9: "three quarters of the way from breastbone to navel", T10: "navel", T11: "below the navel", T12: "groin crease", L1: "upper thigh", L2: "mid thigh",
-  L3: "inner knee", L4: "inner ankle", L5: "top of the foot", S1: "outer heel", S2: "back of the knee", S3: "sitting bone", S4_5: "beside the anus",
+  C2: "behind the ear", C3: "hollow above the collarbone", C4: "top of the shoulder", C5: "outer side of the elbow crease", C6: "back of the thumb",
+  C7: "back of the middle finger", C8: "back of the little finger", T1: "inner side of the elbow crease", T2: "top of the armpit", T3: "third rib space",
+  T4: "level with the nipples", T5: "halfway from nipples to foot of breastbone", T6: "level with the foot of the breastbone",
+  T7: "a quarter of the way from breastbone to navel", T8: "halfway from breastbone to navel", T9: "three quarters of the way from breastbone to navel",
+  T10: "level with the navel", T11: "halfway from navel to groin crease", T12: "middle of the groin crease", L1: "halfway between the T12 and L2 points",
+  L2: "inner front of the mid thigh", L3: "inner side of the knee", L4: "inner ankle bone", L5: "top of the foot, at the third toe joint",
+  S1: "outer side of the heel", S2: "back of the knee", S3: "sitting bone", S4_5: "beside the anus",
 };
 const COMPLETE = { C: "Complete", I: "Incomplete" };
 const GRADES = {
@@ -27,7 +30,7 @@ const GRADES = {
   B: "Sensory incomplete",
   C: "Motor incomplete",
   D: "Motor incomplete",
-  E: "Normal",
+  E: "Normal ISNCSCI",
 };
 
 const $ = (id) => document.getElementById(id);
