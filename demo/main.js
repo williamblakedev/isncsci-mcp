@@ -1,3 +1,4 @@
+import "./strict.js";
 import { ALGORITHM, classify } from "../dist/classify.js";
 import { MOTOR_LEVELS, SENSORY_LEVELS } from "../dist/levels.js";
 import { NERVES, SKIN } from "./body.js";
