@@ -1,5 +1,5 @@
 import { ISNCSCI, type Exam } from "isncsci";
-import { z } from "zod";
+import * as z from "zod";
 import { MOTOR_LEVELS, SENSORY_LEVELS, expandLevels } from "./levels.js";
 
 // Clients often send 5 instead of "5", so whole numbers are read as their text. Nothing else is converted.
