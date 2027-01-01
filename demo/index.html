@@ -313,14 +313,14 @@ pre { margin: 0; background: var(--raise); border: 1px solid var(--rule); border
     <section class="row rest" aria-labelledby="request-title">
       <div>
         <h2 id="request-title">What an AI assistant sends</h2>
-        <pre id="request" tabindex="0" aria-label="Tool input as JSON"></pre>
+        <pre id="request" role="group" tabindex="0" aria-label="Tool input as JSON"></pre>
       </div>
       <div class="side"><button id="copy-request" type="button">Copy</button></div>
     </section>
     <section class="row rest" aria-labelledby="install-title">
       <div>
         <h2 id="install-title">Add it to Claude Code</h2>
-        <pre id="install" tabindex="0" aria-label="Install command">claude mcp add isncsci -- npx -y isncsci-mcp</pre>
+        <pre id="install" role="group" tabindex="0" aria-label="Install command">claude mcp add isncsci -- npx -y isncsci-mcp</pre>
       </div>
       <div class="side">
         <button id="copy-install" type="button">Copy</button>
